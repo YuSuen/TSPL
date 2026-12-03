@@ -140,12 +140,12 @@ class DeepChange(object):
         img_names_list = [img_names1, img_names2]
 
         data_sc = []
-        file_sc = open('/.../deepchange_sc.txt')
+        file_sc = open('./deepchange_sc.txt')
         for line in file_sc:
             data_sc.append(line.replace('\n', ''))
 
         data_cc = []
-        file_cc = open('/../deepchange_cc.txt')
+        file_cc = open('./deepchange_cc.txt')
         for line in file_cc:
             data_cc.append(line.replace('\n', ''))
 
