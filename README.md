@@ -47,7 +47,7 @@ OUTPUT_DIR: 'your_output_dir'
 then run
 
 ```
-CUDA_VISIBLE_DEVICES=0 python train.py --config_file configs/person/vit_clipreid_384.yml
+python train.py --config_file configs/person/vit_clipreid_384.yml
 ```
 
 ### Evaluation
@@ -68,7 +68,7 @@ Use `--test_mode` to choose the evaluation setting:
 | `SC` | Same Clothes setting |
 | `ALL` | Run GEN, CC and SC sequentially (default) |
 
-For example, to evaluate the clothes-changing setting on LTCC:
+For example, to evaluate the CC setting on LTCC:
 
 ```
 python eval.py --config_file configs/person/vit_clipreid_384.yml --test_mode CC
