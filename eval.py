@@ -9,7 +9,11 @@ from evaluation import test, test_prcc
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="ReID Baseline Training")
     parser.add_argument(
-        "--config_file", default="/opt/data/private/TSPL/configs/person/vit_clipreid_384.yml", help="path to config file", type=str
+        "--config_file", default="./configs/person/vit_clipreid_384.yml", help="path to config file", type=str
+    )
+    parser.add_argument(
+        "--test_mode", default="ALL", type=str.upper, choices=["ALL", "GEN", "CC", "SC"],
+        help="test setting to run: GEN, CC, SC or ALL (default: ALL)"
     )
     parser.add_argument("opts", help="Modify config options using the command-line", default=None,
                         nargs=argparse.REMAINDER)
@@ -19,7 +23,6 @@ if __name__ == "__main__":
     if args.config_file != "":
         cfg.merge_from_file(args.config_file)
     cfg.merge_from_list(args.opts)
-    cfg.TEST.WEIGHT = '/opt/data/private/TSPL-source/logs/Oct16/ltcc-4/ViT-B-16_4.pth'
     cfg.freeze()
 
     output_dir = cfg.OUTPUT_DIR
@@ -38,7 +41,7 @@ if __name__ == "__main__":
 
     os.environ['CUDA_VISIBLE_DEVICES'] = cfg.MODEL.DEVICE_ID
 
-    if cfg.DATASETS.NAMES in ['ltcc', 'vcclothes', 'vcclothes_cc', 'vcclothes_sc']:
+    if cfg.DATASETS.NAMES in ['ltcc', 'vcclothes', 'vcclothes_cc', 'vcclothes_sc', 'last', 'deepchange']:
         train_loader_stage2_cc, train_loader_stage2_sc, train_loader_stage1, galleryloader, queryloader, num_query, num_classes,\
         camera_num, view_num, clt_num, pid2clothes, dataset = make_dataloader(cfg)
     elif cfg.DATASETS.NAMES=='prcc':
@@ -63,19 +66,18 @@ if __name__ == "__main__":
             model.load_param(cfg.TEST.WEIGHT)
 
     model.eval()
+    test_modes = ["GEN", "CC", "SC"] if args.test_mode == "ALL" else [args.test_mode]
     if cfg.DATASETS.NAMES == 'prcc':
         queryloader_same, queryloader_diff = queryloader[0], queryloader[1]
-        print("Test GEN")
-        test_prcc(cfg, model, queryloader_same, queryloader_diff, galleryloader, galleryloader_general, task_input='GEN')
-        print("Test CC")
-        rank1 = test_prcc(cfg, model, queryloader_same, queryloader_diff, galleryloader, task_input='CC')
-        print("Test SC")
-        rank1 = test_prcc(cfg, model, queryloader_same, queryloader_diff, galleryloader, task_input='SC')
+        for mode in test_modes:
+            print("Test {}".format(mode))
+            if mode == 'GEN':
+                rank1 = test_prcc(cfg, model, queryloader_same, queryloader_diff, galleryloader,
+                                  galleryloader_general, task_input=mode)
+            else:
+                rank1 = test_prcc(cfg, model, queryloader_same, queryloader_diff, galleryloader, task_input=mode)
     else:
-        print("Test GEN")
-        test(cfg, model, queryloader, galleryloader, task_input='GEN')
-        print("Test CC")
-        rank1 = test(cfg, model, queryloader, galleryloader, task_input='CC')
-        print("Test SC")
-        rank1 = test(cfg, model, queryloader, galleryloader, task_input='SC')
+        for mode in test_modes:
+            print("Test {}".format(mode))
+            rank1 = test(cfg, model, queryloader, galleryloader, task_input=mode)
 
