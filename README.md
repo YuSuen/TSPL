@@ -63,9 +63,9 @@ Use `--test_mode` to choose the evaluation setting:
 
 | Mode | Description |
 | --- | --- |
-| `GEN` | General ReID setting |
-| `CC` | Clothes-changing setting |
-| `SC` | Same-clothes setting |
+| `GEN` | General/Unknown setting |
+| `CC` | Clothes Changed setting |
+| `SC` | Same Clothes setting |
 | `ALL` | Run GEN, CC and SC sequentially (default) |
 
 For example, to evaluate the clothes-changing setting on LTCC:
